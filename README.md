@@ -8,6 +8,7 @@ Pipeline de datos de salud que extrae, transforma y carga historias clínicas si
 *   Los transforma y distribuye en un esquema relacional de 5 tablas en Postgres (Supabase).
 *   Corre de forma automática una vez al día, y también se puede disparar manualmente.
 *   Incluye tests unitarios con `pytest` y monitoreo con alertas por Telegram en caso de fallo.
+*   El tiempo de ejecución varía según el lote generado: en las corridas registradas tarda entre ~5 y ~34 minutos (promedio ~15-20 minutos).
 
 ## Por qué está armado así
 *   **La fuente de datos cambió dos veces.** La primera versión extraía pacientes desde hapi.fhir.org (servidor de pruebas). Funcionaba, pero los datos eran basura de prueba de otra gente. Se reemplazó por **Synthea**, un generador de pacientes 100% sintéticos pero clínicamente coherentes.
@@ -34,6 +35,10 @@ El pipeline corre todos los días a las 12:00 UTC mediante GitHub Actions. Cada 
 3.  Descarga Synthea y genera un nuevo lote de pacientes sintéticos.
 4.  Carga los datos a Supabase.
 5.  **Si algo falla, envía una alerta por Telegram con el link a los logs.**
+   
+## Qué habilita
+
+Con este esquema se pueden responder consultas como: pacientes con más de N diagnósticos, medicamentos más prescriptos por condición, evolución de observaciones por paciente. El pipeline deja los datos listos para que un analista o un modelo consuma.
 
 ## Tests
 El proyecto incluye tests unitarios (con `pytest`) para validar la lógica de extracción de referencias FHIR y la transformación de recursos.
