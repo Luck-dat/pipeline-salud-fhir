@@ -1,0 +1,50 @@
+version: "1.0"
+dominio: "Salud / FHIR (Synthea)"
+descripcion: "Contexto semántico y reglas de calidad para agentes de IA sobre el pipeline de historias clínicas."
+
+tablas:
+  pacientes:
+    descripcion: "Pacientes únicos extraídos de recursos FHIR Patient."
+    columnas:
+      id_paciente:
+        tipo: text
+        definicion_negocio: "Identificador único del paciente."
+        clave_negocio: true
+
+  encuentros:
+    descripcion: "Encuentros clínicos (consultas, internaciones) derivados de FHIR Encounter."
+    relaciones:
+      - columna: id_paciente
+        referencia: pacientes.id_paciente
+
+  condiciones:
+    descripcion: "Diagnósticos y problemas clínicos (FHIR Condition)."
+    columnas:
+      codigo:
+        codigos_fhir: ["SNOMED-CT"]
+        definicion_negocio: "Código de la condición diagnóstica."
+
+  observaciones:
+    descripcion: "Signos vitales y resultados de laboratorio (FHIR Observation)."
+    columnas:
+      codigo:
+        codigos_fhir: ["LOINC"]
+        definicion_negocio: "Código LOINC de la observación."
+      valor:
+        definicion_negocio: "Valor numérico o texto medido."
+    relaciones:
+      - columna: id_paciente
+        referencia: pacientes.id_paciente
+
+  medicamentos:
+    descripcion: "Órdenes y administración de medicamentos (FHIR MedicationRequest/Administration)."
+
+reglas_calidad:
+  - nombre: "descartar_sin_paciente"
+    regla: "Toda observación o condición debe tener un id_paciente existente en pacientes."
+    accion: "Descartar registro y registrar en logs."
+
+seguridad:
+  modo_acceso: "read_only"
+  rol_db: "mcp_readonly"
+  requiere_auditoria: true
